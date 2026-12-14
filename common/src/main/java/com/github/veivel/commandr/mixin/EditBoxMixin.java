@@ -28,9 +28,6 @@ public abstract class EditBoxMixin extends AbstractWidget {
     @Inject(at = @At("HEAD"), method = "extractWidgetRenderState")
     public void extractWidgetRenderState(
         final GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final float a,
         CallbackInfo ci
     ) {
         // Making sure the logic below will not run

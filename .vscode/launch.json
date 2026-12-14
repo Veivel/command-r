@@ -12,11 +12,11 @@
       "projectName": "neoforge",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@/Users/veii/Desktop/Code/melio/command-r/neoforge/build/moddev/clientRunProgramArgs.txt"
+        "@/Users/veii/Desktop/Code/misc/melio/command-r/neoforge/build/moddev/clientRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@/Users/veii/Desktop/Code/melio/command-r/neoforge/build/moddev/clientRunVmArgs.txt",
-        "-Dfml.modFolders\u003dcommandr%%/Users/veii/Desktop/Code/melio/command-r/neoforge/bin/main"
+        "@/Users/veii/Desktop/Code/misc/melio/command-r/neoforge/build/moddev/clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcommandr%%/Users/veii/Desktop/Code/misc/melio/command-r/neoforge/bin/main"
       ],
       "cwd": "${workspaceFolder}/neoforge/run",
       "env": {},
@@ -34,11 +34,11 @@
       "projectName": "neoforge",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@/Users/veii/Desktop/Code/melio/command-r/neoforge/build/moddev/serverRunProgramArgs.txt"
+        "@/Users/veii/Desktop/Code/misc/melio/command-r/neoforge/build/moddev/serverRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@/Users/veii/Desktop/Code/melio/command-r/neoforge/build/moddev/serverRunVmArgs.txt",
-        "-Dfml.modFolders\u003dcommandr%%/Users/veii/Desktop/Code/melio/command-r/neoforge/bin/main"
+        "@/Users/veii/Desktop/Code/misc/melio/command-r/neoforge/build/moddev/serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcommandr%%/Users/veii/Desktop/Code/misc/melio/command-r/neoforge/bin/main"
       ],
       "cwd": "${workspaceFolder}/neoforge/run",
       "env": {},

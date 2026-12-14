@@ -5,7 +5,7 @@ import com.github.veivel.commandr.core.MixinRelay;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.suggestion.Suggestions;
 import net.minecraft.client.gui.components.CommandSuggestions;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,7 +29,7 @@ public class CommandSuggestionsMixin {
 
     @Inject(at = @At("HEAD"), method = "updateUsageInfo", cancellable = true)
     private void updateUsageInfo(
-        ParseResults<ClientSuggestionProvider> currentParse,
+        ParseResults<? extends SuggestionContext> currentParse,
         Suggestions suggestions,
         CallbackInfo ci
     ) {

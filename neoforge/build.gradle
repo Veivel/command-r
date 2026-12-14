@@ -70,7 +70,7 @@ modrinth {
     token = project.findProperty("modrinth.token") ?: System.getenv("MODRINTH_TOKEN") ?: "none"
     projectId = findProperty("modrinth_project_id")
     versionType = "release"
-    versionNumber = project.version + "+neoforge-" + libs.minecraft.get().version
+    versionNumber = project.version.toString()
     uploadFile = jar
     def changelogFile = rootProject.file("CHANGELOG.md")
     if (changelogFile.exists()) {

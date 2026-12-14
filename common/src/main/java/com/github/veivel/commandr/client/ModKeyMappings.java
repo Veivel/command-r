@@ -27,7 +27,7 @@ public class ModKeyMappings {
                 MixinRelay.chatScreenController.handlePrevKey();
                 return true;
             })
-            .ignoreScreenFocus()
+            .withScreenInputPredicate(event -> true)
             .enableKeyRepeat()
             .build();
 
@@ -42,7 +42,7 @@ public class ModKeyMappings {
                 MixinRelay.chatScreenController.handleActionKey();
                 return true;
             })
-            .ignoreScreenFocus()
+            .withScreenInputPredicate(event -> true)
             .enableKeyRepeat()
             .build();
     }

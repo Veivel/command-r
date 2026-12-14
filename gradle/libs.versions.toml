@@ -1,16 +1,16 @@
 [versions]
-# All except kuma can be found in: https://github.com/TwelveIterations/balm-mod/blob/26.2/gradle/libs.versions.toml
+# All except kuma can be found in: https://github.com/TwelveIterations/balm-mod/blob/26.4/gradle/libs.versions.toml
 
 # See https://maven.twelveiterations.com/service/rest/repository/browse/maven-public/net/blay09/mods/balm-common/
-balm = "26.3.0.2"
-kuma = "26.3.0.2"
+balm = "26.4.0.3"
+kuma = "26.4.0.3"
 
-minecraft = "26.3"
-neoForm = "26.3-1"
-neoForge = "26.3.0.26-beta"
+minecraft = "26.4"
+neoForm = "26.4-1"
+neoForge = "26.4.0.31-beta"
 forge = "66.0.6"
-fabricApi = "0.161.0+26.3"
-fabricLoader = "0.19.5"
+fabricApi = "0.169.2+26.4"
+fabricLoader = "0.20.1"
 
 [libraries]
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
@@ -37,9 +37,9 @@ mixin = { module = "org.spongepowered:mixin", version = "0.8.7" }
 
 [plugins]
 # https://github.com/FabricMC/fabric-loom/releases
-fabricLoom = { id = "net.fabricmc.fabric-loom", version = "1.14-SNAPSHOT" }
+fabricLoom = { id = "net.fabricmc.fabric-loom", version = "1.19-SNAPSHOT" }
 # https://projects.neoforged.net/neoforged/ModDevGradle
-modDevGradle = { id = "net.neoforged.moddev", version = "2.0.147" }
+modDevGradle = { id = "net.neoforged.moddev", version = "2.0.150" }
 # 
 forgeGradle = { id = "net.minecraftforge.gradle", version = "[7,8)" }
 curseForgeGradle = { id = "net.darkhax.curseforgegradle", version = "1.1.26" }
