@@ -7,12 +7,10 @@ import com.github.veivel.commandr.core.history.HistoryManager;
 import com.github.veivel.commandr.core.history.InMemoryHistoryManager;
 import com.github.veivel.commandr.core.screen.ChatScreenController;
 import com.github.veivel.commandr.core.screen.ChatScreenState;
+import java.io.IOException;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.core.BalmRegistrars;
 import net.minecraft.resources.Identifier;
-
-import java.io.IOException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

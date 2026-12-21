@@ -126,8 +126,7 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void emptyQueryMatchesAllEntriesIncludingEmptyString()
-        throws IOException {
+    void emptyQueryMatchesAllEntriesIncludingEmptyString() throws IOException {
         FileHistoryManager history = newManager();
         history.append("");
         history.append("something");
@@ -183,8 +182,7 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void nextResumesCorrectlyAfterPrevWalksBackToStart()
-        throws IOException {
+    void nextResumesCorrectlyAfterPrevWalksBackToStart() throws IOException {
         FileHistoryManager history = newManager();
         history.append("x");
         history.append("a1");
@@ -250,8 +248,7 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void persistedFileContainsAppendedEntriesOldestFirst()
-        throws IOException {
+    void persistedFileContainsAppendedEntriesOldestFirst() throws IOException {
         FileHistoryManager history = newManager();
         history.append("item_a");
         history.append("item_b");
@@ -264,8 +261,7 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void reloadedManagerReadsPersistedHistoryNewestFirst()
-        throws IOException {
+    void reloadedManagerReadsPersistedHistoryNewestFirst() throws IOException {
         FileHistoryManager history = newManager();
         history.append("item_a");
         history.append("item_b");
@@ -282,10 +278,7 @@ class FileHistoryManagerTest {
 
     @Test
     void newManagerLoadsExistingFileNewestFirst() throws IOException {
-        Files.write(
-            historyPath(),
-            List.of("item_a", "item_b", "item_c")
-        );
+        Files.write(historyPath(), List.of("item_a", "item_b", "item_c"));
 
         FileHistoryManager history = newManager();
         HistorySearch result = history.search("item_");
@@ -301,10 +294,7 @@ class FileHistoryManagerTest {
         // Documents current production behavior: the constructor calls
         // overwrite() with in-memory (newest-first) data, so a second load
         // reverses the previous load's order.
-        Files.write(
-            historyPath(),
-            List.of("item_a", "item_b", "item_c")
-        );
+        Files.write(historyPath(), List.of("item_a", "item_b", "item_c"));
 
         newManager();
 
@@ -406,9 +396,7 @@ class FileHistoryManagerTest {
         // Current behavior keeps the first sizeLimit input items, whereas
         // InMemoryHistoryManager keeps the last sizeLimit (newest) items.
         FileHistoryManager history = newManager(2);
-        history.appendAll(
-            List.of("item_oldest", "item_middle", "item_newest")
-        );
+        history.appendAll(List.of("item_oldest", "item_middle", "item_newest"));
 
         HistorySearch result = history.search("item_");
 
@@ -434,8 +422,7 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void appendAllAfterAppendLeavesDuplicateLinesOnDisk()
-        throws IOException {
+    void appendAllAfterAppendLeavesDuplicateLinesOnDisk() throws IOException {
         // Documents current production behavior: overwrite() writes from the
         // current FileWriter position instead of truncating/rewinding.
         FileHistoryManager history = newManager();
@@ -489,8 +476,7 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void appendRepeatedTruncationsKeepNewestLimitPlusOne()
-        throws IOException {
+    void appendRepeatedTruncationsKeepNewestLimitPlusOne() throws IOException {
         FileHistoryManager history = newManager(3);
         history.append("item_a");
         history.append("item_b");
@@ -513,8 +499,7 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void appendWithSizeLimitOfOneKeepsTwoNewestEntries()
-        throws IOException {
+    void appendWithSizeLimitOfOneKeepsTwoNewestEntries() throws IOException {
         // Current behavior keeps 2 entries with sizeLimit=1 because truncate
         // runs before the new entry is added.
         FileHistoryManager history = newManager(1);
@@ -579,15 +564,11 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void appendWithNewlineWritesSanitizedSingleLineToFile()
-        throws IOException {
+    void appendWithNewlineWritesSanitizedSingleLineToFile() throws IOException {
         FileHistoryManager history = newManager();
         history.append("line1\nline2");
 
-        assertEquals(
-            List.of("line1nline2"),
-            Files.readAllLines(historyPath())
-        );
+        assertEquals(List.of("line1nline2"), Files.readAllLines(historyPath()));
     }
 
     @Test
@@ -610,30 +591,22 @@ class FileHistoryManagerTest {
         history.appendAll(List.of("line1\nline2"));
 
         assertEquals("line1\nline2", history.search("line1").next());
-        assertEquals(
-            List.of("line1nline2"),
-            Files.readAllLines(historyPath())
-        );
+        assertEquals(List.of("line1nline2"), Files.readAllLines(historyPath()));
 
         FileHistoryManager reloaded = newManager();
         assertEquals("line1nline2", reloaded.search("line1").next());
     }
 
     @Test
-    void nonWritableFileThrowsIOExceptionOnConstruction()
-        throws IOException {
+    void nonWritableFileThrowsIOExceptionOnConstruction() throws IOException {
         Files.write(historyPath(), List.of("item_a"));
         assertTrue(historyPath().toFile().setWritable(false));
         try {
-            IOException exception = assertThrows(
-                IOException.class,
-                () -> newManager()
+            IOException exception = assertThrows(IOException.class, () ->
+                newManager()
             );
             assertNotNull(exception.getCause());
-            assertEquals(
-                List.of("item_a"),
-                Files.readAllLines(historyPath())
-            );
+            assertEquals(List.of("item_a"), Files.readAllLines(historyPath()));
         } finally {
             historyPath().toFile().setWritable(true);
         }
@@ -641,9 +614,8 @@ class FileHistoryManagerTest {
 
     @Test
     void invalidParentPathThrowsIOExceptionOnConstruction() {
-        IOException exception = assertThrows(
-            IOException.class,
-            () -> new FileHistoryManager(10, "missing_dir/chat_history.log")
+        IOException exception = assertThrows(IOException.class, () ->
+            new FileHistoryManager(10, "missing_dir/chat_history.log")
         );
         assertNotNull(exception.getCause());
     }
