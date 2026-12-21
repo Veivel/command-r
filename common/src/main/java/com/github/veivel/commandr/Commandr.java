@@ -2,6 +2,7 @@ package com.github.veivel.commandr;
 
 import com.github.veivel.commandr.core.MixinRelay;
 import com.github.veivel.commandr.core.gui.SuggestionController;
+import com.github.veivel.commandr.core.history.FileHistoryManager;
 import com.github.veivel.commandr.core.history.HistoryManager;
 import com.github.veivel.commandr.core.history.InMemoryHistoryManager;
 import com.github.veivel.commandr.core.screen.ChatScreenController;
@@ -9,6 +10,9 @@ import com.github.veivel.commandr.core.screen.ChatScreenState;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.core.BalmRegistrars;
 import net.minecraft.resources.Identifier;
+
+import java.io.IOException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +32,12 @@ public class Commandr {
     public static void initialize(BalmRegistrars registrars) {
         // Balm.config().registerConfig(CommandrConfig.class);
 
-        HistoryManager historyManager = new InMemoryHistoryManager();
+        HistoryManager historyManager;
+        try {
+            historyManager = new FileHistoryManager();
+        } catch (IOException e) {
+            historyManager = new InMemoryHistoryManager();
+        }
         ChatScreenState chatScreenState = new ChatScreenState();
         SuggestionController suggestionController = new SuggestionController();
         ChatScreenController chatScreenController = new ChatScreenController(

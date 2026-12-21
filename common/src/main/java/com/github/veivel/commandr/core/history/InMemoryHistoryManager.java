@@ -5,7 +5,7 @@ import java.util.List;
 
 public class InMemoryHistoryManager implements HistoryManager {
 
-    private List<String> data;
+    private List<String> data; // Newest first
     private Integer size = 0;
     private Integer sizeLimit;
 
