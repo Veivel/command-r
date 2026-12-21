@@ -7,9 +7,7 @@
 
 In three words, this is "*reverse-i-search for Minecraft*".
 
-Command R is a mod that brings search functionality to your Minecraft chat messages and commands. If you've ever used `reverse-i-search` in a Bash, Zsh, or Powershell terminal, this is basically the same.
-
-Here is a 30-second video showcasing the mod:
+Command R is a mod that lets you search through your past Minecraft messages and commands. Here's a 30-second gif showcasing the mod:
 
 ![](docs/command-r-demo.gif)
 
@@ -20,6 +18,8 @@ Here is a 30-second video showcasing the mod:
 You can download this mod for Fabric, Forge, or NeoForge from [Modrinth](https://modrinth.com/mod/command-r/versions). If downloading manually, make sure you also download Balm from the link above. If you're looking for the latest beta build, head to the [Releases](https://github.com/Veivel/command-r/releases) or build the jar from source.
 
 ## How to Use
+
+If you've ever used `reverse-i-search` in a Bash, Zsh, or Powershell terminal, this is basically the same.
 
 - Activate Search: Activate Search Mode while the chat is open. Use the "Next" keybind (CTRL + R default)
 
