@@ -40,12 +40,14 @@ public class FileHistoryManager implements HistoryManager {
 
     /**
      * Saves an a List of strings to log file by overwriting.
-     * 
+     *
      * @throws IOException
      */
     private void overwrite() throws IOException {
         if (!this.isWritable) {
-            throw new FileSystemException("This FileHistoryManager is not writable.");
+            throw new FileSystemException(
+                "This FileHistoryManager is not writable."
+            );
         }
 
         try {
@@ -53,7 +55,8 @@ public class FileHistoryManager implements HistoryManager {
                 this.fileWriter.close();
             }
             this.fileWriter = new FileWriter(this.file);
-            for (String line : this.data.reversed()) { // todo: move this.data
+            for (String line : this.data.reversed()) {
+                // todo: move this.data
                 line = line.replace("\n", "n"); // todo: string cleanup
                 this.fileWriter.write(line + "\n");
                 this.fileWriter.flush();
@@ -67,13 +70,15 @@ public class FileHistoryManager implements HistoryManager {
 
     /**
      * Saves a single line to log file by append.
-     * 
+     *
      * @param line
      * @throws IOException
      */
     private void saveLine(String line) throws IOException {
         if (!this.isWritable) {
-            throw new FileSystemException("This FileHistoryManager is not writable.");
+            throw new FileSystemException(
+                "This FileHistoryManager is not writable."
+            );
         }
 
         try {
@@ -99,17 +104,19 @@ public class FileHistoryManager implements HistoryManager {
         this(DEFAULT_SIZE_LIMIT, relativePath);
     }
 
-    public FileHistoryManager(int sizeLimit, String relativePath) throws IOException {
+    public FileHistoryManager(int sizeLimit, String relativePath)
+        throws IOException {
         this.sizeLimit = sizeLimit;
         Path gamePath = PlatformServices.PLATFORM_HELPER.getGamePath();
         Path filePath = gamePath.resolve(relativePath);
         this.file = new File(filePath.toString());
 
-        
         try {
             this.file.createNewFile();
             if (!this.file.canWrite()) {
-                throw new FileSystemException("Failed to init FileHistoryManager: File is not writable");
+                throw new FileSystemException(
+                    "Failed to init FileHistoryManager: File is not writable"
+                );
             }
 
             // Save truncated data to disk
@@ -145,7 +152,8 @@ public class FileHistoryManager implements HistoryManager {
         this.data.addFirst(message);
         this.size += 1;
 
-        try { // Best effort attempt to persist line to disk
+        try {
+            // Best effort attempt to persist line to disk
             saveLine(message);
         } catch (IOException e) {
             Commandr.logger.error("Failed to save line to file");
@@ -173,12 +181,12 @@ public class FileHistoryManager implements HistoryManager {
     public void appendAll(List<String> messages) {
         appendAllInMemory(messages);
 
-        try { // Best effort attempt to overwrite file to disk.
+        try {
+            // Best effort attempt to overwrite file to disk.
             overwrite();
         } catch (IOException e) {
             Commandr.logger.error("Failed to save line to file");
         }
-
     }
 
     @Override
