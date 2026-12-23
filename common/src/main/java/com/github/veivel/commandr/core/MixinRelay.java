@@ -15,6 +15,8 @@ public final class MixinRelay {
     public static HistoryManager historyManager;
     public static SuggestionController suggestionController;
 
+    public static List<String> minecraftCommandHistory;
+
     public static void init(
         ChatScreenState chatScreenState,
         ChatScreenController chatScreenController,
@@ -27,9 +29,14 @@ public final class MixinRelay {
         MixinRelay.suggestionController = suggestionController;
     }
 
-    public static void addAllToHistory(List<String> messages) {
-        Commandr.logger.debug("adding to history: {} items", messages.size());
-        historyManager.appendAll(messages);
+    public static void addAllToHistoryIfEmpty(List<String> messages) {
+        if (historyManager.size() == 0) {
+            Commandr.logger.debug(
+                "adding to history: {} items",
+                messages.size()
+            );
+            historyManager.appendAll(messages);
+        }
     }
 
     public static void addToHistory(String message) {

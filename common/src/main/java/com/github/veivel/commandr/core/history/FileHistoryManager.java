@@ -134,10 +134,14 @@ public class FileHistoryManager implements HistoryManager {
         }
         this.sizeLimit = sizeLimit;
         this.realThreshold = 2 * sizeLimit;
-        Path gamePath = PlatformServices.PLATFORM_HELPER.getGamePath();
+        Path gamePath = PlatformServices.PLATFORM_HELPER.getGamePath(); // TODO: move out to constructor param
         this.filePath = gamePath.resolve(relativePath);
 
         try {
+            Path parent = this.filePath.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             if (Files.notExists(this.filePath)) {
                 Files.createFile(this.filePath);
             }
@@ -229,5 +233,10 @@ public class FileHistoryManager implements HistoryManager {
     @Override
     public HistorySearch search(String query) {
         return new InMemoryHistorySearch(query, this.data);
+    }
+
+    @Override
+    public int size() {
+        return this.data.size();
     }
 }

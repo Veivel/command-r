@@ -28,6 +28,6 @@ public class ChatComponentMixin {
         List<String> list = new ArrayList<String>(
             minecraft.commandHistory().history()
         ).reversed();
-        MixinRelay.addAllToHistory(list);
+        MixinRelay.addAllToHistoryIfEmpty(list);
     }
 }
