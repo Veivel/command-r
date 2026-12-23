@@ -31,14 +31,11 @@ public class InMemoryHistoryManager implements HistoryManager {
 
     @Override
     public void appendAll(List<String> messages) {
-        // ASSUME: `messages` is ordered from oldest first to newest last.
+        // `messages` is ordered correctly, newest first to oldest last.
 
         // If too many messages to be appended, truncate `messages`
         if (messages.size() > this.sizeLimit) {
-            messages = messages.subList(
-                messages.size() - this.sizeLimit,
-                messages.size()
-            );
+            messages = messages.subList(0, this.sizeLimit);
         }
         // If total size after append will be too large, truncate current data
         int totalSize = this.size + messages.size();
@@ -46,7 +43,7 @@ public class InMemoryHistoryManager implements HistoryManager {
             this.data.removeLast();
             totalSize -= 1;
         }
-        this.data.addAll(0, messages.reversed()); // Minecraft's built-in history is actually oldest-first->newest-last
+        this.data.addAll(0, messages);
         this.size = totalSize;
     }
 
