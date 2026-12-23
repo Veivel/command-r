@@ -34,6 +34,10 @@ public class Commandr {
         try {
             historyManager = new FileHistoryManager();
         } catch (IOException e) {
+            logger.warn(
+                "Failed to initialize file history; falling back to in-memory history",
+                e
+            );
             historyManager = new InMemoryHistoryManager();
         }
         ChatScreenState chatScreenState = new ChatScreenState();

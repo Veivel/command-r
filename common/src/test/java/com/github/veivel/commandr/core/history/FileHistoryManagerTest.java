@@ -100,10 +100,9 @@ class FileHistoryManagerTest {
     @Test
     void defaultConstructorTargetsConfigChatHistoryLogUnderGamePath()
         throws IOException {
-        Files.createDirectory(gamePath.resolve("config"));
-
         new FileHistoryManager();
 
+        assertTrue(Files.isDirectory(gamePath.resolve("config")));
         assertTrue(
             Files.isRegularFile(gamePath.resolve("config/chat_history.log"))
         );
@@ -111,7 +110,6 @@ class FileHistoryManagerTest {
 
     @Test
     void defaultConstructorUsesSizeLimitOf1000() throws IOException {
-        Files.createDirectory(gamePath.resolve("config"));
         FileHistoryManager history = new FileHistoryManager();
         for (int i = 1; i <= 2001; i++) {
             history.append(String.format("entry_%04d", i));
@@ -144,10 +142,15 @@ class FileHistoryManagerTest {
     }
 
     @Test
-    void constructorThrowsWhenParentDirectoryIsMissing() {
-        assertThrows(IOException.class, () ->
-            new FileHistoryManager(10, "missing_dir/h.log")
+    void constructorCreatesMissingParentDirectories() throws IOException {
+        FileHistoryManager history = new FileHistoryManager(
+            10,
+            "missing_dir/nested/h.log"
         );
+
+        Path createdPath = gamePath.resolve("missing_dir/nested/h.log");
+        assertTrue(Files.isRegularFile(createdPath));
+        assertNull(history.search("").next());
     }
 
     @Test

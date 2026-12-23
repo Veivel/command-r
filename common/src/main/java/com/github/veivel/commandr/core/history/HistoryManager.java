@@ -19,4 +19,6 @@ public interface HistoryManager {
     public void appendAll(List<String> messages);
 
     public HistorySearch search(String query);
+
+    public int size();
 }
