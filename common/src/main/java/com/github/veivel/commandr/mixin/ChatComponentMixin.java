@@ -29,7 +29,9 @@ public class ChatComponentMixin extends Object {
         CommandHistory commandHistory = new CommandHistory(
             minecraft.gameDirectory.toPath()
         );
-        List<String> list = new ArrayList<String>(commandHistory.history());
+        List<String> list = new ArrayList<String>(
+            commandHistory.history()
+        ).reversed();
         MixinRelay.addAllToHistory(list);
     }
 }
