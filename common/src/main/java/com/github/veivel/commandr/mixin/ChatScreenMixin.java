@@ -25,5 +25,8 @@ public class ChatScreenMixin {
         MixinRelay.setChatScreenStatus(false);
     }
 
-    // TODO: inject to ESC in search mode ("exit search mode")
+    @Inject(at = @At("HEAD"), method = "onClose")
+    public void onClose(CallbackInfo ci) {
+        MixinRelay.setChatScreenStatus(false);
+    }
 }

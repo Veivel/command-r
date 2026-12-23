@@ -194,7 +194,7 @@ class InMemoryHistoryManagerTest {
     @Test
     void appendThenAppendAllOrdersNewestFirst() {
         history.append("msg_old");
-        history.appendAll(List.of("msg_newer", "msg_newest"));
+        history.appendAll(List.of("msg_newest", "msg_newer"));
 
         HistorySearch result = history.search("msg_");
 
@@ -208,7 +208,7 @@ class InMemoryHistoryManagerTest {
     void appendAllTruncatesWhenExceedsLimit() {
         InMemoryHistoryManager limitedHistory = new InMemoryHistoryManager(2);
         limitedHistory.appendAll(
-            List.of("item_oldest", "item_middle", "item_newest")
+            List.of("item_newest", "item_middle", "item_oldest")
         );
 
         HistorySearch result = limitedHistory.search("item_");
@@ -224,7 +224,7 @@ class InMemoryHistoryManagerTest {
         limitedHistory.append("item_a");
         limitedHistory.append("item_b");
         limitedHistory.append("item_c");
-        limitedHistory.appendAll(List.of("item_d", "item_e"));
+        limitedHistory.appendAll(List.of("item_e", "item_d"));
 
         HistorySearch result = limitedHistory.search("item_");
 
