@@ -32,6 +32,6 @@ public class ChatComponentMixin extends Object {
         List<String> list = new ArrayList<String>(
             commandHistory.history()
         ).reversed();
-        MixinRelay.addAllToHistory(list);
+        MixinRelay.addAllToHistoryIfEmpty(list);
     }
 }

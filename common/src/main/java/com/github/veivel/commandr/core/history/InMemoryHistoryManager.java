@@ -51,4 +51,9 @@ public class InMemoryHistoryManager implements HistoryManager {
     public HistorySearch search(String query) {
         return new InMemoryHistorySearch(query, this.data);
     }
+
+    @Override
+    public int size() {
+        return this.data.size();
+    }
 }
