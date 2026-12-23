@@ -15,8 +15,6 @@ public final class MixinRelay {
     public static HistoryManager historyManager;
     public static SuggestionController suggestionController;
 
-    public static List<String> minecraftCommandHistory;
-
     public static void init(
         ChatScreenState chatScreenState,
         ChatScreenController chatScreenController,

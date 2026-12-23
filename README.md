@@ -15,7 +15,7 @@ Command R is a mod that lets you search through your past Minecraft messages and
 
 ### NOTICE: This mod requires [Balm](https://modrinth.com/mod/balm) installed in order to work.
 
-You can download this mod for Fabric, Forge, or NeoForge from [Modrinth](https://modrinth.com/mod/command-r/versions). If downloading manually, make sure you also download Balm from the link above. If you're looking for the latest beta build, head to the [Releases](https://github.com/Veivel/command-r/releases) or build the jar from source.
+You can download this mod for Fabric or NeoForge from [Modrinth](https://modrinth.com/mod/command-r/versions). If downloading manually, make sure you also download Balm from the link above. If you're looking for the latest beta build, head to the [Releases](https://github.com/Veivel/command-r/releases) or build the jar from source.
 
 ## How to Use
 
