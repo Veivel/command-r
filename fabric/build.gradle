@@ -11,6 +11,35 @@ dependencies {
     minecraft libs.minecraft
     implementation libs.fabricLoader
     implementation libs.fabricApi
+    testImplementation libs.fabricLoaderJunit
+    // Version managed by the junit-bom brought in by fabric-loader-junit (5.10.0 -> 1.10.0).
+    testRuntimeOnly 'org.junit.platform:junit-platform-console'
+}
+
+test {
+    useJUnitPlatform()
+    // Gradle 9 runs test classes on a worker thread whose TCCL is the app classloader, while
+    // fabric-loader-junit only sets TCCL to Knot on the launcher-session thread. Balm/Kuma's
+    // mixin plugin does a ServiceLoader lookup during test class loading, so the mixin audit is
+    // executed through ConsoleLauncher in mixinAudit instead (same thread as the session).
+    exclude '**/MixinAuditTest.class'
+    dependsOn 'mixinAudit'
+}
+
+tasks.register('mixinAudit', JavaExec) {
+    group = 'verification'
+    description = 'Audits all registered mixins against the Fabric client environment.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.junit.platform.console.ConsoleLauncher'
+    args 'execute',
+        '--select-class', 'com.github.veivel.commandr.fabric.MixinAuditTest',
+        '--fail-if-no-tests',
+        '--disable-ansi-colors'
+}
+
+tasks.named('check') {
+    dependsOn 'mixinAudit'
 }
 
 apply from: rootProject.file('repositories.gradle')
