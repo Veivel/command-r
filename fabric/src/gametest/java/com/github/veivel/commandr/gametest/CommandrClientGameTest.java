@@ -51,7 +51,7 @@ public class CommandrClientGameTest implements FabricClientGameTest {
         assertTrue(FabricLoader.getInstance().isModLoaded("commandr-gametest"), "gametest mod must be loaded");
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-            singleplayer.getConnection().waitForChunksRender();
+            singleplayer.getClientLevel().waitForChunksRender();
             context.waitForScreen(null);
 
             submitChatMessage(context, ALPHA_ONE);
@@ -128,7 +128,7 @@ public class CommandrClientGameTest implements FabricClientGameTest {
         assertEquals(ALPHA_TWO, chatInputValue(context), "Tab should apply current suggestion to chat input");
         assertTrue(!onClient(context, c -> MixinRelay.chatScreenState.getIsSearching()), "applying suggestion should leave search mode");
         assertTrue(!suggestionsVisible(context), "applying suggestion should hide suggestions");
-        assertTrue(onClient(context, c -> c.gui.screen() instanceof ChatScreen), "applying suggestion must keep chat open");
+        assertTrue(onClient(context, c -> c.screen instanceof ChatScreen), "applying suggestion must keep chat open");
         assertChatInputX(context, false);
 
         int beforeSubmit = onClient(context, c -> MixinRelay.historyManager.size());
@@ -153,7 +153,7 @@ public class CommandrClientGameTest implements FabricClientGameTest {
 
         input.pressKey(InputConstants.KEY_ESCAPE);
         context.waitTicks(2);
-        assertTrue(onClient(context, c -> c.gui.screen() instanceof ChatScreen), "first Esc should dismiss suggestion popup, not close chat");
+        assertTrue(onClient(context, c -> c.screen instanceof ChatScreen), "first Esc should dismiss suggestion popup, not close chat");
         assertTrue(!suggestionsVisible(context), "first Esc should dismiss suggestion popup");
         assertTrue(onClient(context, c -> MixinRelay.chatScreenState.getIsSearching()), "dismissing popup should keep search mode state");
 
@@ -254,7 +254,7 @@ public class CommandrClientGameTest implements FabricClientGameTest {
     }
 
     private static boolean hasSuggestion(Minecraft client, String text) {
-        if (!(client.gui.screen() instanceof ChatScreen screen)) {
+        if (!(client.screen instanceof ChatScreen screen)) {
             return false;
         }
         CommandSuggestions suggestions = ((ChatScreenAccessor) screen).getCommandSuggestions();
@@ -301,10 +301,10 @@ public class CommandrClientGameTest implements FabricClientGameTest {
     }
 
     private static ChatScreen currentChatScreen(Minecraft client) {
-        if (client.gui.screen() instanceof ChatScreen screen) {
+        if (client.screen instanceof ChatScreen screen) {
             return screen;
         }
-        throw new AssertionError("expected ChatScreen but got " + client.gui.screen());
+        throw new AssertionError("expected ChatScreen but got " + client.screen);
     }
 
     private static <T> T onClient(ClientGameTestContext context, Function<Minecraft, T> function) {
