@@ -2,8 +2,8 @@
 # All except kuma can be found in: https://github.com/TwelveIterations/balm-mod/blob/26.2/gradle/libs.versions.toml
 
 # See https://maven.twelveiterations.com/service/rest/repository/browse/maven-public/net/blay09/mods/balm-common/
-balm = "26.1.2.8"
-kuma = "26.1.2.8"
+balm = "26.2.0.8"
+kuma = "26.2.0.1"
 minecraft = "26.2"
 # See https://projects.neoforged.net/neoforged/neoform
 neoForm = "26.2-1"
