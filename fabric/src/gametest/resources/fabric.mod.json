@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "commandr-gametest",
+  "version": "1.0.0",
+  "name": "Command R Client Game Tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.github.veivel.commandr.gametest.CommandrClientGameTest"
+    ]
+  },
+  "mixins": [
+    "commandr.gametest.mixins.json"
+  ],
+  "depends": {
+    "commandr": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

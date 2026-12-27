@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.github.veivel.commandr.gametest.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CommandSuggestionsTestAccessor",
+    "SuggestionsListTestAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
