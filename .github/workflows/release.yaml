@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        # TODO: redundant input, because the source of truth is already gradle.properties["version"]
         description: 'The tag name to be used for this release. Must match gradle.properties.'
         required: true
         type: string
@@ -16,115 +15,215 @@ on:
         description: "Previous tag to use as comparison base (optional)."
         required: false
         type: string
-  # push:
-  #   tags:
-  #     - '*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  prepare:
+    name: Prepare release metadata
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 5
+    outputs:
+      artifact_tag: ${{ steps.meta.outputs.artifact_tag }}
+      final_tag: ${{ steps.meta.outputs.final_tag }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Validate release inputs
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+
+          tag="${INPUT_TAG:-}"
+          prerelease="${INPUT_PRERELEASE:-}"
+
+          if [ -z "$tag" ]; then
+            echo "::error::Input tag must not be empty" >&2
+            exit 1
+          fi
+          case "$tag" in
+            *[!0-9A-Za-z._+-]*)
+              echo "::error::Input tag contains characters outside [0-9A-Za-z._+-]" >&2
+              exit 1
+              ;;
+          esac
+          case "$prerelease" in
+            true|false) ;;
+            *)
+              echo "::error::Input prerelease must be 'true' or 'false'" >&2
+              exit 1
+              ;;
+          esac
+
+          version_count=0
+          version_value=""
+          while IFS= read -r raw_line || [ -n "$raw_line" ]; do
+            line="${raw_line%$'\r'}"
+            line="${line%"${line##*[![:space:]]}"}"
+            case "$line" in
+              *=*)
+                key="${line%%=*}"
+                key="${key#"${key%%[![:space:]]*}"}"
+                key="${key%"${key##*[![:space:]]}"}"
+                if [ "$key" = "version" ]; then
+                  value="${line#*=}"
+                  value="${value#"${value%%[![:space:]]*}"}"
+                  value="${value%"${value##*[![:space:]]}"}"
+                  version_count=$((version_count + 1))
+                  version_value="$value"
+                fi
+                ;;
+            esac
+          done < gradle.properties
+
+          if [ "$version_count" -ne 1 ] || [ -z "$version_value" ]; then
+            echo "::error::gradle.properties must contain exactly one non-empty version property (found $version_count)" >&2
+            exit 1
+          fi
+          if [ "$tag" != "$version_value" ]; then
+            echo "::error::Input tag '$tag' does not match gradle.properties version '$version_value'" >&2
+            exit 1
+          fi
+
+          if [ "$prerelease" = "true" ]; then
+            final_tag="${tag}-SNAPSHOT"
+          else
+            final_tag="$tag"
+          fi
+
+          if ! grep -Fq "## [$tag]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md is missing the '## [$tag]' heading" >&2
+            exit 1
+          fi
+
+          {
+            echo "artifact_tag=$tag"
+            echo "final_tag=$final_tag"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+          echo "Prepared release: artifact_tag=$tag final_tag=$final_tag prerelease=$prerelease"
+
+  build:
+    name: Build (${{ matrix.loader }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, neoforge]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'oracle'
+          server-id: github
+          settings-path: ${{ github.workspace }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      # :fabric:build runs :fabric:test, which depends on :fabric:mixinAudit.
+      - name: Build ${{ matrix.loader }}
+        run: ./gradlew spotlessCheck :common:test :${{ matrix.loader }}:build --stacktrace
+
+      - name: Publish ${{ matrix.loader }} to Modrinth (stable only)
+        if: ${{ needs.prepare.outputs.prerelease == 'false' }}
+        run: ./gradlew :${{ matrix.loader }}:modrinth --stacktrace
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+
+      - name: Stage ${{ matrix.loader }} release jar
+        env:
+          LOADER: ${{ matrix.loader }}
+          ARTIFACT_TAG: ${{ needs.prepare.outputs.artifact_tag }}
+          FINAL_TAG: ${{ needs.prepare.outputs.final_tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          loader="${LOADER:?LOADER is required}"
+          artifact_tag="${ARTIFACT_TAG:?ARTIFACT_TAG is required}"
+          final_tag="${FINAL_TAG:?FINAL_TAG is required}"
+
+          matches=("$loader"/build/libs/commandr-"$loader"-*"$artifact_tag".jar)
+          match_count="${#matches[@]}"
+          if [ "$match_count" -ne 1 ]; then
+            echo "::error::Expected exactly one jar matching commandr-$loader-*$artifact_tag.jar, found $match_count" >&2
+            if [ "$match_count" -gt 0 ]; then
+              printf '  %s\n' "${matches[@]}" >&2
+            fi
+            exit 1
+          fi
+
+          jar="${matches[0]}"
+          base="${jar##*/}"
+          staged="${base%-"$artifact_tag".jar}-$final_tag.jar"
+          mkdir -p dist
+          cp -- "$jar" "dist/$staged"
+          echo "Staged $jar -> dist/$staged"
+
+      - name: Upload ${{ matrix.loader }} release jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.loader }}
+          path: dist/commandr-${{ matrix.loader }}-*.jar
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub release
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
-      packages: write
-
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-    - name: Consolidate variables
-      run: |
-        echo "Inputs: $REF_TYPE, $GITHUB_REF, $TAG, $PRERELEASE"
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
 
-        if [[ "$REF_TYPE" = "tag" ]]; then
-          echo "Deployment run via push on tag!"
-          ARTIFACT_TAG=$GITHUB_REF
-        elif [[ ! -z "$TAG" ]]; then
-          echo "Deployment run via dispatch, tag is supplied: $TAG"
-          ARTIFACT_TAG=$TAG
-        else
-          echo "Deployment run via dispatch, tag not supplied. Exiting."
-          exit 1
-        fi
+      - name: Get Release Notes
+        id: get-changelog
+        uses: release-flow/keep-a-changelog-action@v2
+        with:
+          command: query
+          version: ${{ needs.prepare.outputs.artifact_tag }}
 
-        if [[ "$PRERELEASE" = "true" ]]; then
-          FINAL_TAG="$ARTIFACT_TAG"-SNAPSHOT
-        elif [[ "$PRERELEASE" = "false" ]]; then
-          FINAL_TAG="$ARTIFACT_TAG"
-        else
-          echo "Prerelease value is not true or false. Exiting."
-          exit 1
-        fi
-
-        echo "ARTIFACT_TAG=$ARTIFACT_TAG" >> $GITHUB_ENV
-        echo "FINAL_TAG=$FINAL_TAG" >> $GITHUB_ENV
-      env:
-        REF_TYPE: ${{ github.ref_type }}
-        TAG: ${{ inputs.tag }}
-        PRERELEASE: ${{ inputs.prerelease }}
-
-    - name: Check out repository
-      uses: actions/checkout@v7
-
-    - name: Set up JDK
-      uses: actions/setup-java@v5
-      with:
-        java-version: '25'
-        distribution: 'oracle'
-        server-id: github # Value of the distributionManagement/repository/id field of the pom.xml
-        settings-path: ${{ github.workspace }} # location for the settings.xml file
-
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v6
-
-    - name: Grant execute permission for gradlew
-      run: chmod +x ./gradlew
-
-    - name: Build with Gradle
-      run: ./gradlew test spotlessCheck build
-
-
-      # example for PRERELEASE: fabric/build/libs/commandr-fabric-26.1-1.0.0.jar 
-      # renamed into fabric/build/libs/commandr-fabric-26.1-1.0.0-SNAPSHOT.jar
-    - name: Finalize Artifacts
-      run: |
-        echo "$(pwd), $FINAL_TAG, $ARTIFACT_TAG, $PRERELEASE"
-        
-        if [[ "$PRERELEASE" = "true" ]]; then
-          for dir in fabric neoforge; do
-            for f in ./"$dir"/build/libs/commandr-"$dir"-*-"$ARTIFACT_TAG".jar; do
-              mv "$f" "${f%-"$ARTIFACT_TAG".jar}-$FINAL_TAG.jar"
-            done
-          done
-        fi
-        
-        for dir in fabric neoforge; do
-          ls ./"$dir"/build/libs/commandr-"$dir"-*-"$FINAL_TAG".jar || exit 1
-        done
-      env:
-        PRERELEASE: ${{ inputs.prerelease }}
-
-    - name: Get Release Notes
-      id: get-changelog
-      uses: release-flow/keep-a-changelog-action@v2
-      with:
-        command: query
-        version: ${{ env.ARTIFACT_TAG }}
-
-    - name: Publish to Modrinth
-      if: ${{ inputs.prerelease == 'false' }}
-      run: ./gradlew :fabric:modrinth :neoforge:modrinth --stacktrace
-      env:
-        MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-
-    - name: Create a Release
-      uses: softprops/action-gh-release@v3
-      with:
-        name: ${{ env.FINAL_TAG }}
-        tag_name: ${{ env.FINAL_TAG }}
-        generate_release_notes: true
-        body: ${{ steps.get-changelog.outputs.release-notes }}
-        prerelease: ${{ inputs.prerelease }}
-        previous_tag: ${{ inputs.previous_tag }}
-        files: |
-          fabric/build/libs/commandr-fabric-*-${{ env.FINAL_TAG }}.jar
-          neoforge/build/libs/commandr-neoforge-*-${{ env.FINAL_TAG }}.jar
-        fail_on_unmatched_files: true
+      - name: Create a Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ needs.prepare.outputs.final_tag }}
+          tag_name: ${{ needs.prepare.outputs.final_tag }}
+          generate_release_notes: true
+          body: ${{ steps.get-changelog.outputs.release-notes }}
+          prerelease: ${{ needs.prepare.outputs.prerelease }}
+          previous_tag: ${{ inputs.previous_tag }}
+          files: dist/commandr-*-${{ needs.prepare.outputs.final_tag }}.jar
+          fail_on_unmatched_files: true
