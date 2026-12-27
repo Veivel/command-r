@@ -109,6 +109,12 @@ jobs:
         command: query
         version: ${{ env.ARTIFACT_TAG }}
 
+    - name: Publish to Modrinth
+      if: ${{ inputs.prerelease == 'false' }}
+      run: ./gradlew :fabric:modrinth :neoforge:modrinth --stacktrace
+      env:
+        MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+
     - name: Create a Release
       uses: softprops/action-gh-release@v3
       with:
