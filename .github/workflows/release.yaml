@@ -16,9 +16,6 @@ on:
         description: "Previous tag to use as comparison base (optional)."
         required: false
         type: string
-  # push:
-  #   tags:
-  #     - '*'
 
 jobs:
   build:
