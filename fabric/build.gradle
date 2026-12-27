@@ -119,7 +119,7 @@ modrinth {
     token = project.findProperty("modrinth.token") ?: System.getenv("MODRINTH_TOKEN") ?: "none"
     projectId = findProperty("modrinth_project_id")
     versionType = "release"
-    versionNumber = project.version.toString()
+    versionNumber = project.version.toString().replace('+', '-') + '-fabric'
     uploadFile = jar
     def changelogFile = rootProject.file("CHANGELOG.md")
     if (changelogFile.exists()) {
