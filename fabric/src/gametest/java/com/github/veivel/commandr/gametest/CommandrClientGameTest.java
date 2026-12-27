@@ -51,7 +51,7 @@ public class CommandrClientGameTest implements FabricClientGameTest {
         assertTrue(FabricLoader.getInstance().isModLoaded("commandr-gametest"), "gametest mod must be loaded");
 
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-            singleplayer.getConnection().waitForChunksRender();
+            singleplayer.getClientLevel().waitForChunksRender();
             context.waitForScreen(null);
 
             submitChatMessage(context, ALPHA_ONE);
