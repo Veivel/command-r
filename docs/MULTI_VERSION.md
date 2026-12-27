@@ -12,7 +12,7 @@ for a newer line.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `main` | `26.4` | `0.169.2+26.4` / `0.20.1` | `26.4.0.31-beta` / `66.0.6` (Forge module disabled) | `26.4.0.3` / `26.4.0.3` | `9.9.3` / `1.19-SNAPSHOT` | `1.0.5+26.4` | Latest/default; tag `1.0.4+26.4` is at `6490201`, main is past it; has 1.0.5 changes, client gametests, Modrinth publishing |
 | `mc/26.1` | `26.1.2` | `0.151.0+26.1.2` / `0.19.3` | `26.1.2.75` / `64.0.8` | `26.1.2.6` / `26.1.2.2` | `9.4.1` / `1.14-SNAPSHOT` | `1.0.2` | `fab8fb4`, tag `1.0.2` (last 26.1 commit); `:forge` still included |
-| `mc/26.2` | `26.2` | `0.152.1+26.2` / `0.19.3` | `26.2.0.8-beta` / `65.0.3` (Forge pending) | `26.2.0.8` / `26.2.0.1` (branch-only bump) | `9.4.1` / `1.14-SNAPSHOT` | `1.0.2` (historical; collides with tag `1.0.2`) | `2051b95`, untagged; only 26.2 commit; no release tag yet |
+| `mc/26.2` | `26.2` | `0.152.1+26.2` / `0.19.3` | `26.2.0.8-beta` / `65.0.3` (Forge pending) | `26.2.0.8` / `26.2.0.1` (branch-only bump) | `9.4.1` / `1.14-SNAPSHOT` | `1.0.3+26.2` | `2051b95` (base 26.2 support), head `ae6f0c8`, untagged; no release tag yet; Forge/release-workflow cleanup still required |
 | `mc/26.3` | `26.3` | `0.161.0+26.3` / `0.19.5` | `26.3.0.26-beta` / `66.0.6` (Forge module disabled) | `26.3.0.2` / `26.3.0.2` | `9.4.1` / `1.14-SNAPSHOT` | `1.0.3` | `b7a4813`, tag `1.0.3` (last 26.3 commit) |
 
 All branches now carry the shared CI workflows, `MixinAuditTest`/`:fabric:mixinAudit`
@@ -96,7 +96,9 @@ the executable bit is lost; run `bash /tmp/port-commits.sh ...`.
   `1.0.6+26.4`) so tags are unique across branches. Existing tags are immutable:
   `1.0.0`, `1.0.1`, `1.0.1-SNAPSHOT`, `1.0.2` (`fab8fb4`, 26.1), `1.0.3`
   (`b7a4813`, 26.3), `1.0.4+26.4` (`6490201`). The legacy `$FINAL_TAG` ref is
-  ignored and left untouched.
+  ignored and left untouched. `mc/26.2` uses `1.0.3+26.2`, so it no longer
+  collides with tag `1.0.2` (and is distinct from tag `1.0.3`); it remains
+  untagged until released.
 - Before releasing from a branch, bump `version` in a plain commit
   (`chore: bump version to X.Y.Z+26.x`) and add the matching `CHANGELOG.md`
   heading. The release workflow input `tag` must equal `gradle.properties`
@@ -111,11 +113,11 @@ the executable bit is lost; run `bash /tmp/port-commits.sh ...`.
   publishes to Modrinth on stable releases; `mc/26.1`'s historical workflow
   loops fabric/forge/neoforge (valid for 26.1); `mc/26.3`'s loops
   fabric/neoforge.
-- **Do not run `release.yaml` from `mc/26.2` yet.** It still has
-  `version = 1.0.2` (colliding with the existing `1.0.2` tag), Forge is still
-  included in `settings.gradle` and its release workflow still expects a Forge
-  jar. Before any release from `mc/26.2`: bump to a unique `X.Y.Z+26.2` version,
-  add the CHANGELOG heading, remove/disable Forge from `settings.gradle` and
+- **Do not run `release.yaml` from `mc/26.2` yet.** It is now at
+  `version = 1.0.3+26.2` with a matching CHANGELOG heading, so it no longer
+  collides with the `1.0.2` tag, but Forge is still included in
+  `settings.gradle` and its release workflow still expects a Forge jar. Before
+  any release from `mc/26.2`: remove/disable Forge from `settings.gradle` and
   align `release.yaml` with the 26.3 branch flow.
 - Modrinth publishing (`058a51d`) is on `main` only. The `mc/*` branch release
   workflows do not publish to Modrinth; propagating/adapting that step to older
@@ -130,7 +132,9 @@ the executable bit is lost; run `bash /tmp/port-commits.sh ...`.
   the pending Forge module; use targeted
   `./gradlew spotlessCheck :common:test :fabric:build :neoforge:build`.
   `mc/26.2`'s `release.yaml` still expects a Forge jar and will fail until
-  updated. Follow-up: align `mc/26.2` Forge removal/release workflow with 26.3.
+  updated. Version/CHANGELOG preparation is done (`1.0.3+26.2`); remaining
+  blockers are Forge removal and `release.yaml` alignment. Follow-up: align
+  `mc/26.2` Forge removal/release workflow with 26.3. No release tag exists yet.
 - **26.2 compatibility fixes:** `mc/26.2` carries branch-only Balm `26.2.0.8`
   and Kuma `26.2.0.1` (the historical 26.1.2.x dependencies cannot load on 26.2).
   The Fabric Loom 1.14 workaround in `fabric/build.gradle` repoints Loom's
