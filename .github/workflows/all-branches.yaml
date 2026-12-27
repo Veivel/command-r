@@ -1,0 +1,80 @@
+name: CI on All Branches
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Discover branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      branches: ${{ steps.refs.outputs.branches }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: List main and mc/* branches
+        id: refs
+        run: |
+          set -euo pipefail
+          branches=$(git ls-remote --heads origin 'refs/heads/main' 'refs/heads/mc/*' \
+            | sed 's#.*refs/heads/##' \
+            | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          if [ "$branches" = "[]" ]; then
+            echo "::error::No main or mc/* branches found"
+            exit 1
+          fi
+          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+
+  verify:
+    name: Verify ${{ matrix.branch }} (${{ matrix.loader }})
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJson(needs.discover.outputs.branches) }}
+        loader: [fabric, neoforge]
+    steps:
+      - name: Check out ${{ matrix.branch }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.branch }}
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'oracle'
+          server-id: github
+          settings-path: ${{ github.workspace }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      - name: Verify ${{ matrix.branch }} (${{ matrix.loader }})
+        run: ./gradlew spotlessCheck :common:test :${{ matrix.loader }}:build --stacktrace
+
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ replace(matrix.branch, '/', '-') }}-${{ matrix.loader }}
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          if-no-files-found: ignore

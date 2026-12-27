@@ -32,6 +32,7 @@ neoForge = { module = "net.neoforged:neoforge", version.ref = "neoForge" }
 forge = { module = "net.minecraftforge:forge", version.ref = "forge" }
 fabricApi = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabricApi" }
 fabricLoader = { module = "net.fabricmc:fabric-loader", version.ref = "fabricLoader" }
+fabricLoaderJunit = { module = "net.fabricmc:fabric-loader-junit", version.ref = "fabricLoader" }
 
 mixin = { module = "org.spongepowered:mixin", version = "0.8.7" }
 
