@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Port one commit or a range of commits onto local mc/* branches using temporary worktrees.
-# See docs/MULTI_VERSION.md for the branch map, propagation workflow, and release rules.
+# See AGENTS.md for branch map and release rules.
 #
 # Usage: scripts/port-commits.sh [--dry-run] [--verify "<cmd>"] <commit|A..B> [target-branch...]
 #

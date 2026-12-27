@@ -29,8 +29,8 @@ Use plain single-line commit subjects (`type: summary`) and no merge commits.
 The accepted exception is `git cherry-pick -x`, which adds the standard
 `(cherry picked from commit <sha>)` provenance trailer; resolve conflicts with
 `git cherry-pick --continue --no-edit`. The script never pushes or rewrites
-branches. See [`docs/MULTI_VERSION.md`](docs/MULTI_VERSION.md) for the branch
-map, release/tag rules, `mc/26.2` limitations, and push/protection guidance.
+branches. See [`AGENTS.md`](AGENTS.md) for the branch map and release/tag rules,
+and run `scripts/port-commits.sh --help` for the propagation workflow.
 
 ## Tests
 

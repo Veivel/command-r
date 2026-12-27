@@ -1,15 +1,16 @@
 # Agent Guide
 
-Read `docs/MULTI_VERSION.md` before touching branches, versions, tags, or releases.
-
 ## Branch map
 
-- `main` = latest Minecraft (`26.4`), default branch, `1.0.5+26.4`; includes 1.0.5
-  history changes, Fabric client gametests, Modrinth publishing.
-- `mc/26.1` (`fab8fb4`, tag `1.0.2`), `mc/26.2` (`ae6f0c8`, version
-  `1.0.3+26.2`, untagged), `mc/26.3` (`b7a4813`, tag `1.0.3`) = older lines. Do
-  not create `mc/26.4` yet.
-- Docs and tooling live on `main` only; do not cherry-pick them onto `mc/*`.
+- `main` = latest Minecraft (`26.4`), default branch, `1.0.5+26.4`.
+- `mc/26.1` (`570dcdc`, `1.0.5+26.1`), `mc/26.2` (`ccaa1de`, `1.0.5+26.2`),
+  `mc/26.3` (`b03a906`, `1.0.5+26.3`) = older lines. All carry 1.0.5 history,
+  Fabric client gametests, and Modrinth publishing, with Forge disabled
+  (Fabric + NeoForge supported). Tags `1.0.2` (`fab8fb4`) and `1.0.3` (`b7a4813`)
+  are historical baselines, not current branch heads. Do not create `mc/26.4` yet.
+- Docs and tooling live on `main` only; do not cherry-pick them onto `mc/*`. Do
+  not edit `docs/`, recreate the deleted multi-version guide, or commit
+  `.claude/`.
 
 ## Rules
 
@@ -39,9 +40,21 @@ Read `docs/MULTI_VERSION.md` before touching branches, versions, tags, or releas
   the printed worktree, `git add <files>`, `git cherry-pick --continue --no-edit`,
   `git -C <root> worktree remove --force <wt>`, remove the temp parent, then
   rerun. Do not auto-reset committed picks.
-- Do not run bare `./gradlew build` or `release.yaml` on `mc/26.2` yet (Forge
-  module pending; `release.yaml` still expects a Forge jar and needs cleanup
-  before release; `mc/26.2` is at `1.0.3+26.2` and untagged). Verify with
-  `./gradlew spotlessCheck :common:test :fabric:build :neoforge:build`.
-- 1.0.5 persistent history/gametests and Modrinth publishing are main-only for
-  now; see the follow-up/limitations section of `docs/MULTI_VERSION.md`.
+- Verify with `./gradlew spotlessCheck :common:test :fabric:build :neoforge:build`.
+  `:fabric:build` runs `:fabric:mixinAudit`. Forge is disabled on every line; to
+  re-enable it, add a `ForgePlatformHelper` service provider, a loader-suffixed
+  Modrinth version number, `forge` in the release matrix, and runtime tests.
+- Release workflow (`.github/workflows/release.yaml`, identical on all branches):
+  `workflow_dispatch` `tag` must equal `gradle.properties` `version` and match a
+  `## [<tag>]` CHANGELOG heading; `prerelease=true` stages `-SNAPSHOT` jars;
+  stable runs per-loader `:modrinth` publishing (`versionNumber` = version with
+  `+` -> `-`, plus `-<loader>`, project `m2o8ifAc`); build matrix is
+  `[fabric, neoforge]`. Partial-publish caveat: if one loader publishes to
+  Modrinth and a later step fails, rerunning may hit duplicate-version errors;
+  finish or clean up that loader version before retrying. Keep only one `1.0.5`
+  heading per CHANGELOG because keep-a-changelog matches semver ignoring
+  `+build` metadata.
+- Fabric client gametests compile locally (`:fabric:compileGametestJava`), but a
+  runtime run needs Linux/xvfb CI. After pushing, dispatch `pr.yaml` on each
+  `mc/*` branch and require the `fabric-client-gametest` job and its
+  `All Command R client gametest assertions passed` sentinel to be green.
