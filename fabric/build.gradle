@@ -45,6 +45,18 @@ tasks.named('check') {
 apply from: rootProject.file('repositories.gradle')
 apply from: 'dependencies.gradle'
 
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "commandr-gametest"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+        clearRunDirectory = true
+        username = "Player0"
+    }
+}
+
 loom {
     def aw = project(":common").file("src/main/resources/${mod_id}.classtweaker")
     if (aw.exists()) {
