@@ -120,3 +120,14 @@ modrinth {
         required.project "balm"
     }
 }
+
+// MC 26.2 omits a plain org.lwjgl:lwjgl entry in its version metadata, which makes Loom
+// treat it as a pre-Java-19 version and force org.lwjgl through Maven Central only.
+// Repoint that repository to Mojang's library host (with Maven Central as fallback).
+afterEvaluate {
+    def lwjglRepo = repositories.findByName('MavenCentralLWJGL')
+    if (lwjglRepo != null) {
+        lwjglRepo.url = uri('https://libraries.minecraft.net/')
+        lwjglRepo.artifactUrls(uri('https://repo.maven.apache.org/maven2/'))
+    }
+}
