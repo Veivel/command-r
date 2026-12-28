@@ -2,12 +2,16 @@
 
 ## Branch map
 
-- `main` = latest Minecraft (`26.4`), default branch, `1.0.5+26.4`.
-- `mc/26.1` (`570dcdc`, `1.0.5+26.1`), `mc/26.2` (`ccaa1de`, `1.0.5+26.2`),
-  `mc/26.3` (`b03a906`, `1.0.5+26.3`) = older lines. All carry 1.0.5 history,
-  Fabric client gametests, and Modrinth publishing, with Forge disabled
-  (Fabric + NeoForge supported). Tags `1.0.2` (`fab8fb4`) and `1.0.3` (`b7a4813`)
-  are historical baselines, not current branch heads. Do not create `mc/26.4` yet.
+- `main` = default/latest development branch (`26.4`, `1.0.5+26.4`); docs and
+  tooling live here.
+- `mc/26.4` (`1.0.5+26.4`), `mc/26.3` (`b03a906`, `1.0.5+26.3`),
+  `mc/26.2` (`ccaa1de`, `1.0.5+26.2`), `mc/26.1` (`570dcdc`, `1.0.5+26.1`) =
+  release branches, one per Minecraft version. Run all releases from
+  `mc/<version>`.
+- All lines carry 1.0.5 history, Fabric client gametests, and Modrinth
+  publishing, with Forge disabled (Fabric + NeoForge supported). Tags `1.0.2`
+  (`fab8fb4`) and `1.0.3` (`b7a4813`) are historical baselines, not current
+  branch heads.
 - Docs and tooling live on `main` only; do not cherry-pick them onto `mc/*`. Do
   not edit `docs/`, recreate the deleted multi-version guide, or commit
   `.claude/`.

@@ -16,9 +16,10 @@ Build only for one platform:
 
 ## Multi-version branches
 
-`main` is the latest Minecraft line (`26.4`); older lines are on local
-`mc/26.1`, `mc/26.2`, and `mc/26.3` branches. Port shared commits with
-`scripts/port-commits.sh` from the `main` checkout (dry-run first):
+`main` is the default/latest development branch (`26.4`); releases are made from
+the per-version `mc/26.4`, `mc/26.3`, `mc/26.2`, and `mc/26.1` branches. Port
+shared commits with `scripts/port-commits.sh` from the `main` checkout
+(dry-run first):
 
 ```
 scripts/port-commits.sh --dry-run <commit|A..B>
